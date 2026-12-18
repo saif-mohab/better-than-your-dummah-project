@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini WhatsApp</title>
+  <meta name="description" content="A crisp, local-first Mini WhatsApp web application with real-time simulated replies, reactions, polls, voice notes, image sharing, status stories, and dark mode." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2300a884'/%3E%3Cpath fill='%23fff' d='M32 14c-9.9 0-18 8-18 17.8 0 3.4 1 6.7 2.8 9.5L14 50l9-2.7c2.7 1.5 5.8 2.3 9 2.3 9.9 0 18-8 18-17.8S41.9 14 32 14zm8.5 25c-.4 1-2.1 1.9-3 2-.8.1-1.8.1-2.9-.2-.7-.2-1.6-.5-2.7-1-4.8-2-7.9-6.9-8.1-7.2-.2-.3-1.9-2.6-1.9-4.9 0-2.3 1.2-3.5 1.7-3.9.4-.5 1-.6 1.3-.6h.9c.3 0 .7-.1 1.1.8.4 1 1.4 3.4 1.5 3.6.1.3.2.6 0 .9-.1.3-.2.5-.4.7l-.7.8c-.2.2-.5.5-.2 1 .3.5 1.2 2 2.6 3.2 1.8 1.6 3.3 2.1 3.8 2.3.5.2.8.2 1-.1.3-.3 1.2-1.4 1.5-1.9.3-.5.6-.4 1-.2.4.1 2.7 1.3 3.2 1.5.5.2.8.4.9.6.1.3.1 1.2-.3 2.2z'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell" id="appShell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Chats sidebar">
+      <header class="sidebar-header">
+        <button class="avatar-btn" id="profileBtn" type="button" title="Your profile" aria-label="Edit your profile">
+          <span class="avatar avatar-md" id="myAvatar"></span>
+        </button>
+
+        <div class="header-actions">
+          <button class="icon-btn" id="statusBtn" type="button" title="Status updates" aria-label="View status updates">
+            <span class="status-dot-badge" id="statusUnreadDot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 1 8.48 6"/>
+              <path d="M20.48 15A9 9 0 0 1 12 21"/>
+              <path d="M6.34 18.66A9 9 0 0 1 3 12c0-3.3 1.78-6.2 4.44-7.77"/>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="newChatBtn" type="button" title="New chat" aria-label="Start a new chat">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h9"/>
+              <path d="M19 3v6M16 6h6"/>
+            </svg>
+          </button>
+
+          <button class="icon-btn" id="themeToggleBtn" type="button" title="Switch theme" aria-label="Toggle dark mode">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+          </button>
+
+          <div class="menu-anchor">
+            <button class="icon-btn" id="sidebarMenuBtn" type="button" title="Menu" aria-label="Open menu" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                <circle cx="12" cy="5.5" r="1.75"/>
+                <circle cx="12" cy="12" r="1.75"/>
+                <circle cx="12" cy="18.5" r="1.75"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="sidebarMenu" role="menu" hidden>
+              <button class="dropdown-item" role="menuitem" data-action="new-group" type="button">New group</button>
+              <button class="dropdown-item" role="menuitem" data-action="starred" type="button">Starred messages</button>
+              <button class="dropdown-item" role="menuitem" data-action="profile" type="button">Profile &amp; settings</button>
+              <button class="dropdown-item" role="menuitem" data-action="mark-all-read" type="button">Mark all as read</button>
+              <div class="dropdown-divider" role="separator"></div>
+              <button class="dropdown-item danger" role="menuitem" data-action="reset-demo" type="button">Reset demo data</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Sidebar Search & Filter Pills -->
+      <div class="sidebar-search-area">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            type="search"
+            id="chatSearchInput"
+            class="search-input"
+            placeholder="Search or start new chat"
+            aria-label="Search chats and messages"
+            autocomplete="off"
+          />
+          <button class="clear-search-btn" id="clearChatSearchBtn" type="button" aria-label="Clear search" hidden>&times;</button>
+        </div>
+
+        <nav class="filter-pills" aria-label="Filter chats" id="filterPills">
+          <button class="filter-pill active" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="filter-pill" type="button" data-filter="unread" aria-pressed="false">Unread</button>
+          <button class="filter-pill" type="button" data-filter="groups" aria-pressed="false">Groups</button>
+          <button class="filter-pill" type="button" data-filter="starred" aria-pressed="false">Starred</button>
+        </nav>
+      </div>
+
+      <!-- Chat List -->
+      <div class="chat-list" id="chatList" role="listbox" aria-label="Conversations"></div>
+
+      <footer class="sidebar-footer">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span>Stored locally in your browser</span>
+      </footer>
+    </aside>
+
+    <!-- Main Chat Pane -->
+    <main class="chat-pane" id="chatPane" aria-label="Active conversation">
+      <!-- Empty Welcome State -->
+      <section class="empty-state" id="emptyState" aria-label="Welcome">
+        <div class="empty-state-card">
+          <div class="empty-logo" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="76" height="76">
+              <circle cx="32" cy="32" r="30" fill="#00a884" opacity="0.14"/>
+              <path fill="#00a884" d="M32 14c-9.9 0-18 8-18 17.8 0 3.4 1 6.7 2.8 9.5L14 50l9-2.7c2.7 1.5 5.8 2.3 9 2.3 9.9 0 18-8 18-17.8S41.9 14 32 14zm8.5 25c-.4 1-2.1 1.9-3 2-.8.1-1.8.1-2.9-.2-.7-.2-1.6-.5-2.7-1-4.8-2-7.9-6.9-8.1-7.2-.2-.3-1.9-2.6-1.9-4.9 0-2.3 1.2-3.5 1.7-3.9.4-.5 1-.6 1.3-.6h.9c.3 0 .7-.1 1.1.8.4 1 1.4 3.4 1.5 3.6.1.3.2.6 0 .9-.1.3-.2.5-.4.7l-.7.8c-.2.2-.5.5-.2 1 .3.5 1.2 2 2.6 3.2 1.8 1.6 3.3 2.1 3.8 2.3.5.2.8.2 1-.1.3-.3 1.2-1.4 1.5-1.9.3-.5.6-.4 1-.2.4.1 2.7 1.3 3.2 1.5.5.2.8.4.9.6.1.3.1 1.2-.3 2.2z"/>
+            </svg>
+          </div>
+          <h1>Mini WhatsApp</h1>
+          <p>Select a conversation on the left or start a new chat. Send messages, voice notes, images, polls, emoji reactions, and replies — everything saves automatically on your device.</p>
+          <button class="btn btn-primary" id="emptyNewChatBtn" type="button">Start a new chat</button>
+          <div class="empty-hints">
+            <span><kbd>Enter</kbd> send</span>
+            <span><kbd>Shift</kbd>+<kbd>Enter</kbd> newline</span>
+            <span><kbd>Esc</kbd> close panel</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Chat View -->
+      <section class="active-chat" id="activeChat" hidden>
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <button class="icon-btn mobile-back-btn" id="mobileBackBtn" type="button" aria-label="Back to chats">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <button class="chat-contact-trigger" id="openInfoBtn" type="button" aria-label="Open contact info">
+              <span class="avatar avatar-md" id="activeChatAvatar"></span>
+              <span class="chat-contact-meta">
+                <span class="chat-contact-name" id="activeChatName"></span>
+                <span class="chat-contact-status" id="activeChatStatus"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="header-actions">
+            <button class="icon-btn" id="voiceCallBtn" type="button" title="Voice call" aria-label="Start voice call">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="videoCallBtn" type="button" title="Video call" aria-label="Start video call">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="6" width="14" height="12" rx="2"/>
+                <path d="m22 8-6 4 6 4V8z"/>
+              </svg>
+            </button>
+            <button class="icon-btn" id="inChatSearchBtn" type="button" title="Search in conversation" aria-label="Search in conversation">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+            </button>
+            <div class="menu-anchor">
+              <button class="icon-btn" id="chatMenuBtn" type="button" title="Chat options" aria-label="Open chat options" aria-haspopup="menu" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                  <circle cx="12" cy="5.5" r="1.75"/>
+                  <circle cx="12" cy="12" r="1.75"/>
+                  <circle cx="12" cy="18.5" r="1.75"/>
+                </svg>
+              </button>
+              <div class="dropdown-menu" id="chatMenu" role="menu" hidden>
+                <button class="dropdown-item" role="menuitem" data-action="contact-info" type="button">Contact info</button>
+                <button class="dropdown-item" role="menuitem" data-action="pin-chat" type="button" id="menuPinBtn">Pin chat</button>
+                <button class="dropdown-item" role="menuitem" data-action="mute-chat" type="button" id="menuMuteBtn">Mute notifications</button>
+                <button class="dropdown-item" role="menuitem" data-action="create-poll" type="button">Create poll</button>
+                <button class="dropdown-item" role="menuitem" data-action="clear-chat" type="button">Clear messages</button>
+                <div class="dropdown-divider" role="separator"></div>
+                <button class="dropdown-item danger" role="menuitem" data-action="delete-chat" type="button">Delete chat</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Messages Area -->
+        <div class="messages-wrapper">
+          <div class="chat-wallpaper" aria-hidden="true"></div>
+          <div class="messages-scroll" id="messagesScroll" role="log" aria-live="polite" aria-label="Messages">
+            <div class="messages-container" id="messagesContainer"></div>
+          </div>
+          <button class="scroll-bottom-btn" id="scrollBottomBtn" type="button" aria-label="Scroll to latest messages" hidden>
+            <span class="scroll-unread-badge" id="scrollUnreadBadge" hidden>0</span>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Reply Preview Bar -->
+        <div class="reply-bar" id="replyBar" hidden>
+          <div class="reply-bar-accent"></div>
+          <div class="reply-bar-content">
+            <span class="reply-bar-author" id="replyBarAuthor"></span>
+            <span class="reply-bar-text" id="replyBarText"></span>
+          </div>
+          <button class="icon-btn icon-btn-sm" id="cancelReplyBtn" type="button" aria-label="Cancel reply">&times;</button>
+        </div>
+
+        <!-- Composer -->
+        <footer class="composer" id="composer">
+          <!-- Emoji Popover -->
+          <div class="emoji-popover" id="emojiPopover" role="dialog" aria-label="Emoji picker" hidden>
+            <div class="emoji-tabs" id="emojiTabs" role="tablist"></div>
+            <div class="emoji-grid" id="emojiGrid" role="tabpanel"></div>
+          </div>
+
+          <!-- Attach Menu Popover -->
+          <div class="attach-popover" id="attachPopover" role="menu" hidden>
+            <button class="attach-item" type="button" role="menuitem" id="attachImageBtn">
+              <span class="attach-circle purple">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="3"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <path d="m21 15-5-5L5 21"/>
+                </svg>
+              </span>
+              <span>Photo</span>
+            </button>
+            <button class="attach-item" type="button" role="menuitem" id="attachPollBtn">
+              <span class="attach-circle teal">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 20V10M12 20V4M6 20v-6"/>
+                </svg>
+              </span>
+              <span>Poll</span>
+            </button>
+            <button class="attach-item" type="button" role="menuitem" id="attachCameraBtn">
+              <span class="attach-circle rose">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                  <circle cx="12" cy="13" r="4"/>
+                </svg>
+              </span>
+              <span>Voice Note</span>
+            </button>
+          </div>
+          <input type="file" id="imageFileInput" accept="image/*" hidden />
+
+          <!-- Normal Input Bar -->
+          <div class="composer-bar" id="composerBar">
+            <button class="icon-btn" id="emojiBtn" type="button" title="Emoji" aria-label="Open emoji picker" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9.5"/>
+                <path d="M8.5 14.5s1.4 2 3.5 2 3.5-2 3.5-2"/>
+                <circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/>
+                <circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+
+            <button class="icon-btn" id="attachBtn" type="button" title="Attach" aria-label="Attach photo, poll, or voice note" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+            </button>
+
+            <div class="composer-input-wrap">
+              <textarea
+                id="messageInput"
+                class="composer-input"
+                rows="1"
+                placeholder="Type a message"
+                aria-label="Message input"
+              ></textarea>
+            </div>
+
+            <button class="send-mic-btn" id="sendOrMicBtn" type="button" aria-label="Record voice message" title="Record voice message">
+              <svg class="icon-mic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>
+              </svg>
+              <svg class="icon-send" viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                <path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Voice Recording Bar -->
+          <div class="recording-bar" id="recordingBar" hidden>
+            <button class="icon-btn danger" id="cancelRecordingBtn" type="button" title="Discard recording" aria-label="Discard voice recording">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+              </svg>
+            </button>
+            <div class="recording-indicator" aria-live="polite">
+              <span class="rec-dot" aria-hidden="true"></span>
+              <span class="rec-timer" id="recordingTimer">0:00</span>
+              <div class="rec-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <button class="send-mic-btn send-mode" id="sendRecordingBtn" type="button" title="Send voice note" aria-label="Send voice note">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                <path d="M3.4 20.4 21 12 3.4 3.6l-.1 6.5L15 12 3.3 13.9z"/>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </section>
+    </main>
+
+    <!-- Right Contextual Drawer (Info / Search / Starred) -->
+    <aside class="side-drawer" id="sideDrawer" aria-label="Details drawer" hidden>
+      <header class="drawer-header">
+        <button class="icon-btn" id="closeDrawerBtn" type="button" aria-label="Close panel">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+        <h2 id="drawerTitle">Contact info</h2>
+      </header>
+      <div class="drawer-body" id="drawerBody"></div>
+    </aside>
+  </div>
+
+  <!-- Floating Reaction Bar -->
+  <div class="reaction-picker" id="reactionPicker" role="toolbar" aria-label="React to message" hidden></div>
+
+  <!-- Generic Modal Overlay -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-header">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" id="modalCloseBtn" type="button" aria-label="Close dialog">&times;</button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Status / Stories Viewer -->
+  <div class="story-overlay" id="storyOverlay" role="dialog" aria-modal="true" aria-label="Status stories" hidden>
+    <div class="story-sidebar">
+      <div class="story-sidebar-header">
+        <h2>Status</h2>
+        <button class="icon-btn light" id="closeStoryBtn" type="button" aria-label="Close status viewer">&times;</button>
+      </div>
+      <div class="story-list" id="storyList"></div>
+    </div>
+    <div class="story-stage" id="storyStage"></div>
+  </div>
+
+  <!-- Call Overlay -->
+  <div class="call-overlay" id="callOverlay" role="dialog" aria-modal="true" aria-label="Call" hidden>
+    <div class="call-card">
+      <span class="call-badge" id="callTypeBadge">Voice call</span>
+      <div class="call-avatar" id="callAvatar"></div>
+      <h2 id="callName"></h2>
+      <p class="call-status" id="callStatus">Calling...</p>
+      <div class="call-controls">
+        <button class="call-ctrl-btn" id="callMuteBtn" type="button" aria-label="Toggle microphone" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="2" width="6" height="12" rx="3"/>
+            <path d="M5 10a7 7 0 0 0 14 0M12 17v4"/>
+          </svg>
+        </button>
+        <button class="call-ctrl-btn" id="callSpeakerBtn" type="button" aria-label="Toggle speaker" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+        <button class="call-ctrl-btn end" id="callEndBtn" type="button" aria-label="End call">
+          <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor" aria-hidden="true">
+            <path d="M21 15.46l-5.27-.61-2.52 2.52a15.05 15.05 0 0 1-6.59-6.59l2.53-2.53L8.54 3H3.03C2.45 13.18 10.82 21.55 21 20.97v-5.51z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox-overlay" id="lightboxOverlay" role="dialog" aria-modal="true" aria-label="Image preview" hidden>
+    <button class="icon-btn light lightbox-close" id="lightboxCloseBtn" type="button" aria-label="Close preview">&times;</button>
+    <img id="lightboxImg" src="" alt="Shared photo preview" />
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
